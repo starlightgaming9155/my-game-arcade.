@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Game Arcade 🎮</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #222; color: white; }
+    h1 { margin: 10px; }
+    .menu button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    section { display: none; margin-top: 20px; }
+    .active { display: block; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 5px;
+      justify-content: center;
+      margin: auto;
+      width: max-content;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: #eee;
+      font-size: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: black;
+    }
+    .cell:hover { background: #ddd; }
+  </style>
+</head>
+<body>
+  <h1>🎮 My Game Arcade 🎮</h1>
+  <div class="menu">
+    <button onclick="showGame('rps')">✊✋✌ Rock Paper Scissors</button>
+    <button onclick="showGame('guess')">🔢 Guess the Number</button>
+    <button onclick="showGame('tic')">❌⭕ Tic Tac Toe</button>
+  </div>
+
+  <!-- Rock Paper Scissors -->
+  <section id="rps">
+    <h2>Rock Paper Scissors</h2>
+    <button onclick="playRPS('rock')">✊ Rock</button>
+    <button onclick="playRPS('paper')">✋ Paper</button>
+    <button onclick="playRPS('scissors')">✌️ Scissors</button>
+    <h3 id="rps-result"></h3>
+  </section>
+
+  <!-- Guess the Number -->
+  <section id="guess">
+    <h2>Guess the Number</h2>
+    <p>I’m thinking of a number between 1 and 10...</p>
+    <input type="number" id="guess-input" placeholder="Enter (1-10)">
+    <button onclick="checkGuess()">Guess!</button>
+    <h3 id="guess-msg"></h3>
+  </section>
+
+  <!-- Tic Tac Toe -->
+  <section id="tic">
+    <h2>Tic Tac Toe</h2>
+    <div class="board" id="board"></div>
+    <h3 id="tic-msg">Player X's turn</h3>
+    <button onclick="resetTic()">🔄 Restart</button>
+  </section>
+
+  <script>
+    // MENU SWITCHING
+    function showGame(gameId) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(gameId).classList.add("active");
+    }
+
+    // ROCK PAPER SCISSORS
+    function playRPS(userChoice) {
+      const choices = ['rock','paper','scissors'];
+      const computer = choices[Math.floor(Math.random()*3)];
+      let result = '';
+      if (userChoice === computer) result = "It's a tie! 😐";
+      else if (
+        (userChoice === 'rock' && computer==='scissors') ||
+        (userChoice === 'paper' && computer==='rock') ||
+        (userChoice === 'scissors' && computer==='paper')
+      ) result = `You Win! 🎉 (Computer chose ${computer})`;
+      else result = `You Lose! 😢 (Computer chose ${computer})`;
+      document.getElementById('rps-result').innerText = result;
+    }
+
+    // GUESS THE NUMBER
+    let secret = Math.floor(Math.random()*10)+1;
+    let attempts = 0;
+    function checkGuess() {
+      const userGuess = parseInt(document.getElementById('guess-input').value);
+      attempts++;
+      if (userGuess === secret) {
+        document.getElementById('guess-msg').innerText = 
+          `🎉 Correct! The number was ${secret}. (${attempts} tries)`;
+      } else if (userGuess < secret) {
+        document.getElementById('guess-msg').innerText = "Too low! 📉";
+      } else {
+        document.getElementById('guess-msg').innerText = "Too high! 📈";
+      }
+    }
+
+    // TIC TAC TOE
+    const board = document.getElementById("board");
+    const ticMsg = document.getElementById("tic-msg");
+    let cells = [];
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    function createBoard() {
+      board.innerHTML = "";
+      cells = [];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.addEventListener("click", () => handleClick(i));
+        board.appendChild(cell);
+        cells.push(cell);
+      }
+    }
+
+    function handleClick(i) {
+      if (!gameActive || cells[i].innerText !== "") return;
+      cells[i].innerText = currentPlayer;
+      if (checkWin(currentPlayer)) {
+        ticMsg.innerText = `🎉 Player ${currentPlayer} Wins!`;
+        gameActive = false;
+      } else if (cells.every(c => c.innerText !== "")) {
+        ticMsg.innerText = "😐 It's a Draw!";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        ticMsg.innerText = `Player ${currentPlayer}'s turn`;
+      }
+    }
+
+    function checkWin(player) {
+      const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+      ];
+      return winPatterns.some(pattern =>
+        pattern.every(i => cells[i].innerText === player)
+      );
+    }
+
+    function resetTic() {
+      currentPlayer = "X";
+      gameActive = true;
+      ticMsg.innerText = "Player X's turn";
+      createBoard();
+    }
+
+    // INIT
+    createBoard();
+    showGame("rps"); // default open game
+  </script>
+</body>
+</html>
